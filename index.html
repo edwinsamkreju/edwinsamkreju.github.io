@@ -60,9 +60,6 @@
   <!-- Tailwind CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Microsoft Store Badge Script -->
-  <script type="module" src="https://get.microsoft.com/badge/ms-store-badge.bundled.js"></script>
-
   <!-- Tailwind Configuration -->
   <script>
     tailwind.config = {
@@ -179,7 +176,8 @@
         "Founder",
         "Chief Executive Officer",
         "Software Developer",
-        "Author"
+        "Author",
+        "Content Creator"
       ],
       "worksFor": {
         "@id": "https://edwinsamkreju.github.io/#organization"
@@ -200,7 +198,8 @@
         "https://www.facebook.com/edwin.samkreju",
         "https://www.youtube.com/@edwinsamkreju",
         "https://orcid.org/0009-0009-0098-9502",
-        "https://www.wikidata.org/wiki/Q140739171"
+        "https://www.wikidata.org/wiki/Q140739171",
+        "https://g.dev/edwinsamkreju"
       ]
     },
     {
@@ -744,15 +743,18 @@
                 </div>
 
                 <div class="flex flex-wrap items-center gap-3">
-                  <ms-store-badge
-                    productid="xp8lgshkbcrn0j"
-                    productname="Opinova"
-                    window-mode="direct"
-                    theme="auto"
-                    size="large"
-                    language="en-us"
-                    animation="on">
-                  </ms-store-badge>
+                  <a
+                    href="https://apps.microsoft.com/detail/XP8LGSHKBCRN0J"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Get Opinova from the Microsoft Store"
+                    class="focus-ring inline-flex w-full sm:w-auto items-center justify-center gap-2 px-4 py-2 rounded-full bg-[#0078D4]/15 hover:bg-[#0078D4]/25 border border-[#0078D4]/40 text-sm font-semibold text-white transition-colors whitespace-nowrap"
+                  >
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M1 1h10v10H1zM13 1h10v10H13zM1 13h10v10H1zM13 13h10v10H13z"></path>
+                    </svg>
+                    <span>Get it on Microsoft Store</span>
+                  </a>
 
                   <a
                     href="https://edwinsamkreju.github.io/opinova/"
@@ -1692,6 +1694,28 @@
 
           <span class="font-medium text-slate-300 group-hover:text-white transition-colors">
             YouTube
+          </span>
+        </a>
+
+        <!-- Google Developers -->
+        <a
+          href="https://g.dev/edwinsamkreju"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Google Developers profile"
+          class="focus-ring glass-card p-4 rounded-2xl flex items-center justify-center gap-3 hover:bg-white/10 hover:border-white/20 hover:-translate-y-1 transition-all group"
+        >
+          <svg
+            class="w-6 h-6 text-slate-400 group-hover:text-[#4285F4] transition-colors"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4.7 5.3a6.6 6.6 0 0 1 1.8 4.7h-3a3.6 3.6 0 0 0-1-2.5l2.2-2.2ZM12 5.4c1.1 0 2.1.3 3 .8l-2.1 2.1a3.6 3.6 0 0 0-4.5 4.5l-2.1 2.1A6.6 6.6 0 0 1 12 5.4Zm0 13.2c-1.1 0-2.1-.3-3-.8l2.1-2.1a3.6 3.6 0 0 0 4.5-4.5l2.1-2.1a6.6 6.6 0 0 1-5.7 9.5Z"></path>
+          </svg>
+
+          <span class="font-medium text-slate-300 group-hover:text-white transition-colors">
+            Google Developers
           </span>
         </a>
 
