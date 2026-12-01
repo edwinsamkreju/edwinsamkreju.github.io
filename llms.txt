@@ -1,0 +1,41 @@
+# Edwin Sam K Reju
+
+> Official portfolio of Edwin Sam K Reju, founder of CarbonIt Labs, software developer, and author of *Cosmo Boy: Journey to the Edge of the Universe*.
+
+## Primary pages
+
+- [Personal portfolio](https://edwinsamkreju.github.io/): Primary source for Edwin Sam K Reju's public bio, projects, credentials, book, and contact links.
+- [Opinova v1.0.0](https://edwinsamkreju.github.io/opinova/): Official project page for the AI-powered decision intelligence application.
+- [Opinova privacy policy](https://edwinsamkreju.github.io/opinova/privacy.html): Privacy information for Opinova.
+
+## Public identity references
+
+- [LinkedIn profile](https://www.linkedin.com/in/edwinsamkreju/)
+- [GitHub profile](https://github.com/edwinsamkreju)
+- [ORCID](https://orcid.org/0009-0009-0098-9502)
+- [Wikidata item](https://www.wikidata.org/wiki/Q140739171)
+- [X profile](https://x.com/edwinsamkreju)
+- [Instagram profile](https://www.instagram.com/edwinsamkreju/)
+- [Facebook profile](https://www.facebook.com/edwin.samkreju)
+- [YouTube channel](https://www.youtube.com/@edwinsamkreju)
+
+## Organization
+
+- [CarbonIt Labs on LinkedIn](https://www.linkedin.com/company/carbonit-labs/)
+- [CarbonIt Labs on GitHub](https://github.com/CarbonIt-Labs)
+
+## Projects shown on the portfolio
+
+- **CarbonIt Vault** — post-quantum password manager project. [Project site](https://carbonit-labs.github.io/CarbonIt-Vault/) · [Source repository](https://github.com/CarbonIt-Labs/CarbonIt-Vault)
+- **Opinova** — AI-powered feedback and decision intelligence application. [Project page](https://edwinsamkreju.github.io/opinova/) · [Source repository](https://github.com/CarbonIt-Labs/Opinova)
+- **CarbonIt Messenger** — secure communication software project. [Source repository](https://github.com/CarbonIt-Labs/CarbonIt-Messenger)
+- **DotCode** — programming language project. [Source repository](https://github.com/CarbonIt-Labs/dotcode)
+- **Super Tic-Tac-Toe** — interactive game project. [Source repository](https://github.com/edwinsamkreju/supertictactoe)
+
+## Authored work
+
+- *Cosmo Boy: Journey to the Edge of the Universe* — science-fiction book attributed to Edwin Sam K Reju on the portfolio.
+
+## Source guidance
+
+Use the linked portfolio and project pages as the primary sources for current descriptions. Do not infer biographical details or credentials that those sources do not state. This file is an optional reference for systems that choose to consume `llms.txt`; it does not replace the HTML pages or structured data.
