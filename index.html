@@ -144,25 +144,11 @@
       "isPartOf": {
         "@id": "https://edwinsamkreju.github.io/#website"
       },
-      "about": {
-        "@id": "https://edwinsamkreju.github.io/#person"
-      },
       "mainEntity": {
         "@id": "https://edwinsamkreju.github.io/#person"
       },
+      "dateModified": "2026-12-11",
       "inLanguage": "en"
-    },
-    {
-      "@type": "Organization",
-      "@id": "https://edwinsamkreju.github.io/#organization",
-      "name": "CarbonIt Labs",
-      "founder": {
-        "@id": "https://edwinsamkreju.github.io/#person"
-      },
-      "sameAs": [
-        "https://www.linkedin.com/company/carbonit-labs/",
-        "https://github.com/CarbonIt-Labs"
-      ]
     },
     {
       "@type": "Person",
@@ -175,24 +161,29 @@
       "additionalName": "Sam K",
       "familyName": "Reju",
       "url": "https://edwinsamkreju.github.io/",
-      "image": "https://upload.wikimedia.org/wikipedia/commons/9/9b/Edwin_Sam_K_Reju.jpg",
-      "hasCredential": {
-        "@id": "https://edwinsamkreju.github.io/#credential-introduction-to-semiconductors"
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/9/9b/Edwin_Sam_K_Reju.jpg"
       },
+      "description": "Indian software developer, author, and founder of CarbonIt Labs.",
       "jobTitle": [
-        "Founder",
-        "Chief Executive Officer",
+        "Founder & CEO",
         "Software Developer",
-        "Author",
-        "Entrepreneur",
-        "Internet Personality",
-        "YouTuber"
+        "Author"
       ],
       "worksFor": {
         "@id": "https://edwinsamkreju.github.io/#organization"
       },
-      "description": "Indian technology entrepreneur, software developer, and author; founder and CEO of CarbonIt Labs, building AI decision intelligence, secure communication systems, developer tools, and interactive software.",
-      "disambiguatingDescription": "Indian technology entrepreneur, software developer, author, YouTuber, and internet personality; founder and CEO of CarbonIt Labs.",
+      "knowsAbout": [
+        "Artificial Intelligence",
+        "Decision Intelligence",
+        "Post-Quantum Cryptography",
+        "Software Engineering",
+        "Science Fiction"
+      ],
+      "hasCredential": {
+        "@id": "https://edwinsamkreju.github.io/#credential-introduction-to-semiconductors"
+      },
       "identifier": {
         "@type": "PropertyValue",
         "propertyID": "ORCID",
@@ -200,16 +191,30 @@
         "url": "https://orcid.org/0009-0009-0098-9502"
       },
       "sameAs": [
+        "https://www.wikidata.org/wiki/Q140739171",
+        "https://orcid.org/0009-0009-0098-9502",
         "https://github.com/edwinsamkreju",
         "https://www.linkedin.com/in/edwinsamkreju/",
-        "https://x.com/edwinsamkreju",
-        "https://www.instagram.com/edwinsamkreju/",
-        "https://www.facebook.com/edwin.samkreju",
-        "https://www.youtube.com/@edwinsamkreju",
-        "https://orcid.org/0009-0009-0098-9502",
-        "https://www.wikidata.org/wiki/Q140739171",
+        "https://www.crunchbase.com/person/edwin-sam-k-reju",
         "https://g.dev/edwinsamkreju",
-        "https://www.crunchbase.com/person/edwin-sam-k-reju"
+        "https://x.com/edwinsamkreju",
+        "https://www.youtube.com/@edwinsamkreju",
+        "https://www.instagram.com/edwinsamkreju/",
+        "https://www.facebook.com/edwin.samkreju"
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://edwinsamkreju.github.io/#organization",
+      "name": "CarbonIt Labs",
+      "url": "https://github.com/CarbonIt-Labs",
+      "founder": {
+        "@id": "https://edwinsamkreju.github.io/#person"
+      },
+      "description": "Software research and development lab building AI decision intelligence, post-quantum cryptography communication systems, and developer tools.",
+      "sameAs": [
+        "https://www.linkedin.com/company/carbonit-labs/",
+        "https://github.com/CarbonIt-Labs"
       ]
     },
     {
@@ -227,6 +232,10 @@
         {
           "@type": "Organization",
           "name": "Intel"
+        },
+        {
+          "@type": "Organization",
+          "name": "Ministry of Electronics and Information Technology"
         }
       ],
       "about": {
@@ -240,7 +249,33 @@
       "name": "Cosmo Boy: Journey to the Edge of the Universe",
       "alternateName": "Cosmo Boy",
       "genre": "Science Fiction",
+      "url": "https://edwinsamkreju.github.io/#book",
       "author": {
+        "@id": "https://edwinsamkreju.github.io/#person"
+      }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://edwinsamkreju.github.io/#software-opinova",
+      "name": "Opinova",
+      "description": "AI-powered decision intelligence software that transforms opinions, complaints, and suggestions into structured priorities and actionable insights to support evidence-based decisions.",
+      "applicationCategory": "Decision support software",
+      "url": "https://edwinsamkreju.github.io/opinova/",
+      "creator": {
+        "@id": "https://edwinsamkreju.github.io/#person"
+      },
+      "sameAs": [
+        "https://github.com/CarbonIt-Labs/Opinova"
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://edwinsamkreju.github.io/#software-dotcode",
+      "name": "DotCode",
+      "description": "A family of dot-based esoteric programming languages with reversible, Python-interoperable tooling, including Dot and NumDot.",
+      "applicationCategory": "Developer tools",
+      "url": "https://github.com/CarbonIt-Labs/dotcode",
+      "creator": {
         "@id": "https://edwinsamkreju.github.io/#person"
       }
     }
