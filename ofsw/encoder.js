@@ -1,6 +1,86 @@
-// 32x32, 2-bit cells. Four corner finders + calibration swatches; remaining cells carry a compact packet.
-export const GRID=32, COLORS=["#080b12","#f5f7fb","#ed4b4b","#2878ed"];
-const palette=[[8,11,18],[245,247,251],[237,75,75],[40,120,237]];
-const put16=(v,n)=>{v[n]=(n>>>8)&255;v[n+1]=n&255};
-function packetBytes(p){const out=new Uint8Array(21+p.data.length);out.set([79,70,83,49],0);out[4]=1;out[5]=p.count>>>8;out[6]=p.count&255;out[7]=p.seed>>>24;out[8]=p.seed>>>16;out[9]=p.seed>>>8;out[10]=p.seed;out[11]=p.blockSize>>>8;out[12]=p.blockSize&255;out[13]=p.length>>>24;out[14]=p.length>>>16;out[15]=p.length>>>8;out[16]=p.length;out[17]=p.checksum>>>24;out[18]=p.checksum>>>16;out[19]=p.checksum>>>8;out[20]=p.checksum;out.set(p.data,21);return out}
-export function drawPacket(canvas,p){const ctx=canvas.getContext("2d"),s=canvas.width/GRID;ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);const cells=Array.from({length:GRID},()=>Array(GRID).fill(1));const finder=(x,y)=>{for(let j=0;j<4;j++)for(let i=0;i<4;i++)cells[y+j][x+i]=(i===0||j===0||i===3||j===3)?0:((i===1&&j===1)||(i===2&&j===2)?2:1)};finder(0,0);finder(GRID-4,0);finder(0,GRID-4);finder(GRID-4,GRID-4);for(let x=5;x<27;x++)cells[0][x]=[0,1,2,3][(x-5)%4];const bytes=packetBytes(p);let bit=0;for(let y=4;y<28;y++)for(let x=4;x<28;x++){if((x<8&&y<8)||(x>23&&y<8)||(x<8&&y>23))continue;const b=bytes[bit>>2]??0;cells[y][x]=(b>>(6-((bit&3)*2)))&3;bit++}for(let y=0;y<GRID;y++)for(let x=0;x<GRID;x++){ctx.fillStyle=COLORS[cells[y][x]];ctx.fillRect(Math.floor(x*s),Math.floor(y*s),Math.ceil(s),Math.ceil(s))}return{capacity:Math.floor(bit/4),bytes:bytes.length}}
+// 32x32 optical packet. Each cell carries two bits across four calibrated colors.
+export const GRID = 32;
+export const COLORS = ["#080b12", "#f5f7fb", "#ed4b4b", "#2878ed"];
+const HEADER_BYTES = 21;
+const BLOCK_BYTES = 100;
+const DATA_CELLS = 24 * 24 - 3 * 16;
+export const PACKET_CAPACITY_BYTES = DATA_CELLS / 4;
+
+function packetBytes(packet) {
+  if (packet.data.length !== packet.blockSize || packet.blockSize !== BLOCK_BYTES) {
+    throw new Error("Invalid packet block size.");
+  }
+  const output = new Uint8Array(HEADER_BYTES + packet.data.length);
+  output.set([79, 70, 83, 49], 0); // OFS1
+  output[4] = 1;
+  output[5] = packet.count >>> 8;
+  output[6] = packet.count & 255;
+  output[7] = packet.seed >>> 24;
+  output[8] = packet.seed >>> 16;
+  output[9] = packet.seed >>> 8;
+  output[10] = packet.seed;
+  output[11] = packet.blockSize >>> 8;
+  output[12] = packet.blockSize & 255;
+  output[13] = packet.length >>> 24;
+  output[14] = packet.length >>> 16;
+  output[15] = packet.length >>> 8;
+  output[16] = packet.length;
+  output[17] = packet.checksum >>> 24;
+  output[18] = packet.checksum >>> 16;
+  output[19] = packet.checksum >>> 8;
+  output[20] = packet.checksum;
+  output.set(packet.data, HEADER_BYTES);
+  if (output.length > PACKET_CAPACITY_BYTES) throw new Error("Packet exceeds barcode capacity.");
+  return output;
+}
+
+function setFinder(cells, left, top) {
+  for (let y = 0; y < 4; y++) {
+    for (let x = 0; x < 4; x++) {
+      cells[top + y][left + x] = (x === 0 || y === 0 || x === 3 || y === 3)
+        ? 0
+        : ((x === 1 && y === 1) || (x === 2 && y === 2) ? 2 : 1);
+    }
+  }
+}
+
+export function drawPacket(canvas, packet) {
+  if (canvas.width !== canvas.height) throw new Error("Barcode canvas must be square.");
+  const context = canvas.getContext("2d");
+  const cellSize = canvas.width / GRID;
+  const cells = Array.from({length: GRID}, () => Array(GRID).fill(1));
+
+  setFinder(cells, 0, 0);
+  setFinder(cells, GRID - 4, 0);
+  setFinder(cells, 0, GRID - 4);
+  setFinder(cells, GRID - 4, GRID - 4);
+
+  // Repeated known color swatches allow the receiver to estimate this frame's palette.
+  for (let x = 5; x < 27; x++) cells[0][x] = (x - 5) % 4;
+
+  const bytes = packetBytes(packet);
+  let cellIndex = 0;
+  for (let y = 4; y < 28; y++) {
+    for (let x = 4; x < 28; x++) {
+      if ((x < 8 && y < 8) || (x > 23 && y < 8) || (x < 8 && y > 23)) continue;
+      const byte = bytes[cellIndex >> 2] || 0;
+      cells[y][x] = (byte >> (6 - ((cellIndex & 3) * 2))) & 3;
+      cellIndex++;
+    }
+  }
+
+  context.imageSmoothingEnabled = false;
+  context.fillStyle = "#ffffff";
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  for (let y = 0; y < GRID; y++) {
+    for (let x = 0; x < GRID; x++) {
+      context.fillStyle = COLORS[cells[y][x]];
+      const left = Math.round(x * cellSize);
+      const top = Math.round(y * cellSize);
+      const right = Math.round((x + 1) * cellSize);
+      const bottom = Math.round((y + 1) * cellSize);
+      context.fillRect(left, top, right - left, bottom - top);
+    }
+  }
+  return {capacity: PACKET_CAPACITY_BYTES, bytes: bytes.length};
+}
