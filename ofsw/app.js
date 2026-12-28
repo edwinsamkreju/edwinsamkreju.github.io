@@ -56,9 +56,65 @@ function setProgress() {
   $("progressBar").style.width = decoder.progress + "%";
 }
 
-$("startSend").addEventListener("click", async () => {
-  $("startSend").disabled = true;
+function packetToQrText(packet) {
+  const bytes = new Uint8Array(21 + packet.data.length);
+  bytes.set([70, 81, 82, 49, 1], 0); // FQR1 + protocol version
+  bytes[5] = packet.count >>> 8;
+  bytes[6] = packet.count & 255;
+  bytes[7] = packet.seed >>> 24;
+  bytes[8] = packet.seed >>> 16;
+  bytes[9] = packet.seed >>> 8;
+  bytes[10] = packet.seed;
+  bytes[11] = packet.blockSize >>> 8;
+  bytes[12] = packet.blockSize & 255;
+  bytes[13] = packet.length >>> 24;
+  bytes[14] = packet.length >>> 16;
+  bytes[15] = packet.length >>> 8;
+  bytes[16] = packet.length;
+  bytes[17] = packet.checksum >>> 24;
+  bytes[18] = packet.checksum >>> 16;
+  bytes[19] = packet.checksum >>> 8;
+  bytes[20] = packet.checksum;
+  bytes.set(packet.data, 21);
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return "OFSW1:" + btoa(binary);
+}
+
+function packetFromQrText(text) {
+  if (typeof text !== "string" || !text.startsWith("OFSW1:")) return null;
+  let binary;
+  try { binary = atob(text.slice(6)); } catch { return null; }
+  if (binary.length !== 121) return null;
+  const bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
+  if (bytes[0] !== 70 || bytes[1] !== 81 || bytes[2] !== 82 ||
+      bytes[3] !== 49 || bytes[4] !== 1) return null;
+  const read16 = index => (bytes[index] << 8) | bytes[index + 1];
+  const read32 = index => (
+    bytes[index] * 0x1000000 + bytes[index + 1] * 0x10000 +
+    bytes[index + 2] * 256 + bytes[index + 3]
+  ) >>> 0;
+  const packet = {
+    count: read16(5),
+    seed: read32(7),
+    blockSize: read16(11),
+    length: read32(13),
+    checksum: read32(17),
+    data: bytes.slice(21)
+  };
+  if (!packet.count || packet.count > 3000 || packet.blockSize !== 100 ||
+      packet.length > MAX_TRANSFER_BYTES ||
+      packet.count !== Math.max(1, Math.ceil(packet.length / packet.blockSize))) return null;
+  return packet;
+}
+
+async function startSending(mode) {
+  const buttons = [$("startSend"), $("startFountainSend")];
+  buttons.forEach(button => button.disabled = true);
   try {
+    if (mode === "fountainQr" && typeof window.QRCode !== "function") {
+      throw new Error("The QR generator library did not load. Check your internet connection and reload.");
+    }
     let bytes;
     let name = "message.txt";
     let mime = "text/plain";
@@ -89,13 +145,32 @@ $("startSend").addEventListener("click", async () => {
     packetSource = createPacketGenerator(payload);
     $("senderView").classList.remove("hidden");
     $("startSend").classList.add("hidden");
+    $("startFountainSend").classList.add("hidden");
+    $("barcode").classList.toggle("hidden", mode !== "ofsw");
+    $("fountainQrCanvas").classList.toggle("hidden", mode !== "fountainQr");
+    $("sendHint").textContent = mode === "fountainQr"
+      ? "Keep the QR code fully visible, bright, and steady enough for the receiver camera to read each changing frame."
+      : "Keep the screen bright. Hold the receiver camera parallel to this screen and fit the entire square barcode inside its guide.";
     await holdAwake();
 
-    const canvas = $("barcode");
     const draw = () => {
       if (!packetSource) return;
-      drawPacket(canvas, packetSource.next());
-      $("sendInfo").textContent = "Packet " + packetSource.sent + " · " +
+      const packet = packetSource.next();
+      if (mode === "ofsw") {
+        drawPacket($("barcode"), packet);
+      } else {
+        const target = $("fountainQrCanvas");
+        target.replaceChildren();
+        new window.QRCode(target, {
+          text: packetToQrText(packet),
+          width: 640,
+          height: 640,
+          colorDark: "#000000",
+          colorLight: "#ffffff",
+          correctLevel: window.QRCode.CorrectLevel.M
+        });
+      }
+      $("sendInfo").textContent = "Fountain packet " + packetSource.sent + " · " +
         packetSource.count + " source blocks · " + $("fps").value + " FPS";
       timer = setTimeout(draw, 1000 / Number($("fps").value));
     };
@@ -103,14 +178,18 @@ $("startSend").addEventListener("click", async () => {
   } catch (error) {
     alert("Could not prepare the transfer: " + error.message);
   } finally {
-    $("startSend").disabled = false;
+    buttons.forEach(button => button.disabled = false);
   }
-});
+}
+$("startSend").addEventListener("click", () => startSending("ofsw"));
+$("startFountainSend").addEventListener("click", () => startSending("fountainQr"));
 $("stopSend").addEventListener("click", () => {
   clearTimeout(timer);
   packetSource = null;
   $("senderView").classList.add("hidden");
   $("startSend").classList.remove("hidden");
+  $("startFountainSend").classList.remove("hidden");
+  $("fountainQrCanvas").replaceChildren();
   releaseWake();
 });
 
@@ -149,13 +228,17 @@ async function startCamera(mode = "ofsw") {
     $("startCamera").classList.add("hidden");
     $("startQrCamera").classList.add("hidden");
     $("stopCamera").classList.remove("hidden");
-    document.querySelector(".metrics").classList.toggle("hidden", mode === "qr");
-    document.querySelector(".progress").classList.toggle("hidden", mode === "qr");
-    document.querySelector(".aim-label").textContent = mode === "qr"
+    const isSingleQr = mode === "qr";
+    const isFountainQr = mode === "fountainQr";
+    document.querySelector(".metrics").classList.toggle("hidden", isSingleQr);
+    document.querySelector(".progress").classList.toggle("hidden", isSingleQr);
+    document.querySelector(".aim-label").textContent = (isSingleQr || isFountainQr)
       ? "FIT THE QR CODE INSIDE THIS GUIDE"
       : "FIT THE ENTIRE SQUARE BARCODE INSIDE THIS GUIDE";
-    if (mode === "qr") {
-      setReceiveStatus("Normal QR mode active. Hold a standard QR code inside the camera view.");
+    if (isSingleQr || isFountainQr) {
+      setReceiveStatus(isFountainQr
+        ? "Fountain QR receiver active. Keep the changing QR code inside the guide; packets will accumulate automatically."
+        : "Single QR mode active. Hold one standard QR code inside the camera view.");
       startQrScan();
     } else {
       setReceiveStatus("OFSW mode active. Center the full optical barcode inside the square guide.");
@@ -170,6 +253,7 @@ async function startCamera(mode = "ofsw") {
   }
 }
 $("startCamera").addEventListener("click", () => startCamera("ofsw"));
+$("startFountainQrCamera").addEventListener("click", () => startCamera("fountainQr"));
 $("startQrCamera").addEventListener("click", () => startCamera("qr"));
 
 function drawVideoAsPreview(video, context, canvas) {
@@ -209,20 +293,42 @@ function startQrScan() {
   }
 
   const scan = () => {
-    if (!stream || qrPaused || scanMode !== "qr") return;
+    if (!stream || qrPaused || (scanMode !== "qr" && scanMode !== "fountainQr") || finished) return;
     if (video.readyState >= 2 && drawVideoAsPreview(video, context, canvas)) {
       try {
         const frame = context.getImageData(0, 0, canvas.width, canvas.height);
         const code = window.jsQR(frame.data, frame.width, frame.height, {inversionAttempts: "attemptBoth"});
         if (code && code.data) {
-          qrPaused = true;
-          cancelAnimationFrame(raf);
-          $("qrText").textContent = code.data;
-          $("qrResult").classList.remove("hidden");
-          $("refreshScan").classList.remove("hidden");
-          setReceiveStatus("QR code read successfully. Press Refresh scanner to read another code.");
-          if (navigator.vibrate) navigator.vibrate(80);
-          return;
+          if (scanMode === "fountainQr") {
+            const packet = packetFromQrText(code.data);
+            if (packet) {
+              const output = decoder.add(packet);
+              setProgress();
+              const now = performance.now();
+              if (now - lastRateUpdate >= 1000) {
+                $("scanRate").textContent = Math.round(scanCount * 1000 / (now - lastRateUpdate)) + " fps";
+                scanCount = 0;
+                lastRateUpdate = now;
+              }
+              if (output && !finished) {
+                finish(output);
+                return;
+              }
+              if (!finished && now - lastStatusAt > 650) {
+                lastStatusAt = now;
+                setReceiveStatus("Fountain QR packet received. " + decoder.progress + "% recovered; keep scanning the changing QR frames.");
+              }
+            }
+          } else {
+            qrPaused = true;
+            cancelAnimationFrame(raf);
+            $("qrText").textContent = code.data;
+            $("qrResult").classList.remove("hidden");
+            $("refreshScan").classList.remove("hidden");
+            setReceiveStatus("QR code read successfully. Press Refresh scanner to read another code.");
+            if (navigator.vibrate) navigator.vibrate(80);
+            return;
+          }
         }
       } catch (error) {
         setReceiveStatus("QR scan error: " + error.message);
@@ -384,6 +490,9 @@ $("refreshScan").addEventListener("click", () => {
     if (scanMode === "qr") {
       setReceiveStatus("Ready for the next normal QR code.");
       startQrScan();
+    } else if (scanMode === "fountainQr") {
+      setReceiveStatus("Ready for a new Fountain QR transfer. Keep the changing QR frames in view.");
+      startQrScan();
     } else {
       setReceiveStatus("Ready for the next OFSW transfer. Align the sender barcode.");
       startScan();
@@ -409,6 +518,7 @@ $("stopCamera").addEventListener("click", () => {
   $("camera").srcObject = null;
   $("stopCamera").classList.add("hidden");
   $("startCamera").classList.remove("hidden");
+  $("startFountainQrCamera").classList.remove("hidden");
   $("startQrCamera").classList.remove("hidden");
   $("refreshScan").classList.add("hidden");
   document.querySelector(".metrics").classList.remove("hidden");
