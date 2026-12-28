@@ -15,10 +15,10 @@
 <div class="or">OR SELECT A SMALL FILE</div><label class="file-picker"><input id="fileInput" type="file" accept="image/*,.pdf,.txt,.doc,.docx,.csv"><span>＋ Choose file</span><small id="fileName">No file selected · prototype limit 256 KB</small></label>
 <div class="controls"><label>Transmission rate <b><span id="fpsValue">8</span> FPS</b><input id="fps" type="range" min="2" max="12" value="8"></label></div>
 <button id="startSend" class="primary">Start optical stream <span>↗</span></button>
-<div id="senderView" class="stream-view hidden"><div class="stream-head"><span class="live-dot"></span> TRANSMITTING <button id="stopSend" class="quiet">Stop</button></div><canvas id="barcode" width="640" height="640"></canvas><p id="sendInfo" class="muted">Preparing packets…</p><p class="hint">Place this screen flat and keep it bright. Hold the receiver camera above the barcode.</p></div>
+<div id="senderView" class="stream-view hidden"><div class="stream-head"><span class="live-dot"></span> TRANSMITTING <button id="stopSend" class="quiet">Stop</button></div><canvas id="barcode" width="640" height="640"></canvas><p id="sendInfo" class="muted">Preparing packets…</p><p class="hint">Place this screen flat and keep it bright. Fit the entire square barcode inside the receiver's square guide.</p></div>
 </section>
 <section id="receivePanel" class="panel hidden">
-<div class="camera-wrap"><video id="camera" autoplay muted playsinline></video><div class="aim"><i></i><i></i><i></i><i></i></div><div class="aim-label">ALIGN THE FULL BARCODE INSIDE THIS BOX</div></div>
+<div class="camera-wrap"><video id="camera" autoplay muted playsinline></video><div class="aim"><i></i><i></i><i></i><i></i></div><div class="aim-label">CENTER THE FULL SQUARE BARCODE INSIDE THIS GUIDE</div></div>
 <button id="startCamera" class="primary">Enable camera</button><button id="stopCamera" class="secondary hidden">Stop camera</button>
 <div class="metrics"><div><small>RECOVERY</small><strong id="progress">0%</strong></div><div><small>PACKETS</small><strong id="packetCount">0</strong></div><div><small>SCAN RATE</small><strong id="scanRate">—</strong></div></div>
 <div class="progress"><span id="progressBar"></span></div><p id="receiveStatus" class="muted">Allow camera access, then align the sender screen.</p>
