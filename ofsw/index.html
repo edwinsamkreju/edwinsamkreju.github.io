@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d18"><title>OFSW · Optical File Sharing</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<header><div class="brand-mark">O</div><div><strong>OFSW</strong><small>OPTICAL FILE SHARING · EXPERIMENT 01</small></div><span class="status">LOCAL ONLY</span></header>
+<main>
+<section class="intro"><p class="eyebrow">SCREEN-TO-CAMERA TRANSFER</p><h1>Move data.<br><span>Through light.</span></h1><p class="muted">A backend-free experiment in visual data transmission. Put two devices face-to-face and test the link.</p></section>
+<nav class="tabs"><button class="tab active" data-tab="send">Send</button><button class="tab" data-tab="receive">Receive</button></nav>
+<section id="sendPanel" class="panel">
+<label for="message">TEXT MESSAGE</label><textarea id="message" rows="5" placeholder="Paste text to transmit…"></textarea>
+<div class="or">OR SELECT A SMALL FILE</div><label class="file-picker"><input id="fileInput" type="file" accept="image/*,.pdf,.txt,.doc,.docx,.csv"><span>＋ Choose file</span><small id="fileName">No file selected · prototype limit 256 KB</small></label>
+<div class="controls"><label>Transmission rate <b><span id="fpsValue">8</span> FPS</b><input id="fps" type="range" min="2" max="12" value="8"></label></div>
+<button id="startSend" class="primary">Start optical stream <span>↗</span></button>
+<div id="senderView" class="stream-view hidden"><div class="stream-head"><span class="live-dot"></span> TRANSMITTING <button id="stopSend" class="quiet">Stop</button></div><canvas id="barcode" width="640" height="640"></canvas><p id="sendInfo" class="muted">Preparing packets…</p><p class="hint">Place this screen flat and keep it bright. Hold the receiver camera above the barcode.</p></div>
+</section>
+<section id="receivePanel" class="panel hidden">
+<div class="camera-wrap"><video id="camera" autoplay muted playsinline></video><div class="aim"><i></i><i></i><i></i><i></i></div><div class="aim-label">ALIGN THE FULL BARCODE INSIDE THIS BOX</div></div>
+<button id="startCamera" class="primary">Enable camera</button><button id="stopCamera" class="secondary hidden">Stop camera</button>
+<div class="metrics"><div><small>RECOVERY</small><strong id="progress">0%</strong></div><div><small>PACKETS</small><strong id="packetCount">0</strong></div><div><small>SCAN RATE</small><strong id="scanRate">—</strong></div></div>
+<div class="progress"><span id="progressBar"></span></div><p id="receiveStatus" class="muted">Allow camera access, then align the sender screen.</p>
+<div id="result" class="result hidden"><h3>Transfer reconstructed</h3><pre id="textResult"></pre><button id="copyText" class="primary hidden">Copy text</button><button id="downloadFile" class="primary hidden">Download file</button></div>
+</section>
+<section class="footnote"><strong>Prototype limitations</strong><p>This first experiment uses a fixed, square camera guide and simple color sampling. It does not yet perform automatic perspective correction. Brightness, focus, glare and screen refresh can affect decoding. Do not transmit passwords or confidential data: packets are not encrypted.</p></section>
+</main>
+<script type="module" src="./app.js"></script>
+</body></html>
