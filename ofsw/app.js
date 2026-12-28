@@ -146,8 +146,8 @@ async function startCamera(mode = "ofsw") {
     $("packetCount").textContent = "0";
     $("progress").textContent = "0%";
     $("progressBar").style.width = "0%";
-    $("startCamera").classList.toggle("hidden", mode === "ofsw");
-    $("startQrCamera").classList.toggle("hidden", mode === "qr");
+    $("startCamera").classList.add("hidden");
+    $("startQrCamera").classList.add("hidden");
     $("stopCamera").classList.remove("hidden");
     document.querySelector(".metrics").classList.toggle("hidden", mode === "qr");
     document.querySelector(".progress").classList.toggle("hidden", mode === "qr");
@@ -408,8 +408,8 @@ $("stopCamera").addEventListener("click", () => {
   stream = null;
   $("camera").srcObject = null;
   $("stopCamera").classList.add("hidden");
-  $("startCamera").classList.toggle("hidden", scanMode === "qr");
-  $("startQrCamera").classList.toggle("hidden", scanMode !== "qr");
+  $("startCamera").classList.remove("hidden");
+  $("startQrCamera").classList.remove("hidden");
   $("refreshScan").classList.add("hidden");
   document.querySelector(".metrics").classList.remove("hidden");
   document.querySelector(".progress").classList.remove("hidden");
