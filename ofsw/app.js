@@ -285,9 +285,13 @@ function startQrScan() {
   worker = null;
   const video = $("camera");
   const canvas = document.createElement("canvas");
-  canvas.width = CAMERA_WIDTH;
-  canvas.height = CAMERA_HEIGHT;
+  // Keep as much of the camera's native detail as practical for QR decoding.
+  // The OFSW colour decoder uses its own smaller, fixed 480×360 sampling frame.
+  canvas.width = Math.min(1280, video.videoWidth || 960);
+  canvas.height = Math.round(canvas.width * CAMERA_HEIGHT / CAMERA_WIDTH);
   const context = canvas.getContext("2d", {willReadFrequently: true});
+  const minimumDecodeInterval = 50; // 20 decode attempts/second; sender tops out at 12 FPS.
+  let lastDecodeAt = 0;
 
   if (typeof window.jsQR !== "function") {
     setReceiveStatus("The QR decoder library did not load. Check your internet connection and refresh the page.");
@@ -296,7 +300,10 @@ function startQrScan() {
 
   const scan = () => {
     if (!stream || qrPaused || (scanMode !== "qr" && scanMode !== "fountainQr") || finished) return;
-    if (video.readyState >= 2 && drawVideoAsPreview(video, context, canvas)) {
+    const now = performance.now();
+    if (now - lastDecodeAt >= minimumDecodeInterval &&
+        video.readyState >= 2 && drawVideoAsPreview(video, context, canvas)) {
+      lastDecodeAt = now;
       try {
         const frame = context.getImageData(0, 0, canvas.width, canvas.height);
         const code = window.jsQR(frame.data, frame.width, frame.height, {inversionAttempts: "attemptBoth"});
