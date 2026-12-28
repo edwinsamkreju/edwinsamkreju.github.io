@@ -150,7 +150,10 @@ async function startCamera(mode = "ofsw") {
     $("startQrCamera").classList.toggle("hidden", mode === "qr");
     $("stopCamera").classList.remove("hidden");
     document.querySelector(".metrics").classList.toggle("hidden", mode === "qr");
-    $("progress").parentElement.parentElement.classList.toggle("hidden", mode === "qr");
+    document.querySelector(".progress").classList.toggle("hidden", mode === "qr");
+    document.querySelector(".aim-label").textContent = mode === "qr"
+      ? "FIT THE QR CODE INSIDE THIS GUIDE"
+      : "FIT THE ENTIRE SQUARE BARCODE INSIDE THIS GUIDE";
     if (mode === "qr") {
       setReceiveStatus("Normal QR mode active. Hold a standard QR code inside the camera view.");
       startQrScan();
@@ -371,6 +374,7 @@ $("refreshScan").addEventListener("click", () => {
   $("qrResult").classList.add("hidden");
   $("refreshScan").classList.add("hidden");
   $("copyText").classList.add("hidden");
+  $("copyText").textContent = "Copy text";
   $("copyQr").textContent = "Copy QR content";
   $("downloadFile").classList.add("hidden");
   $("progress").textContent = "0%";
@@ -409,6 +413,7 @@ $("stopCamera").addEventListener("click", () => {
   $("refreshScan").classList.add("hidden");
   document.querySelector(".metrics").classList.remove("hidden");
   document.querySelector(".progress").classList.remove("hidden");
+  document.querySelector(".aim-label").textContent = "FIT THE ENTIRE SQUARE BARCODE INSIDE THIS GUIDE";
   $("qrResult").classList.add("hidden");
   decoder = new FountainDecoder();
   finished = false;
