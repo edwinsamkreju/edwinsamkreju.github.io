@@ -178,7 +178,9 @@ function startScan() {
   worker?.terminate();
   worker = new Worker("./decoder.js", {type: "module"});
   worker.onerror = event => {
-    setReceiveStatus("Decoder worker error: " + (event.message || "unknown error") + ".");
+    cancelAnimationFrame(raf);
+    workerBusy = false;
+    setReceiveStatus("Decoder worker error: " + (event.message || "unknown error") + ". Stop and restart the camera to try again.");
     worker?.terminate();
     worker = null;
   };
