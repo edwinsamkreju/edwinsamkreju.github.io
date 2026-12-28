@@ -32,12 +32,16 @@
       <label for="fps">Transmission rate <b><span id="fpsValue">8</span> FPS</b></label>
       <input id="fps" type="range" min="2" max="12" value="8">
     </div>
-    <button id="startSend" class="primary" type="button">Start optical stream <span>↗</span></button>
+    <div class="send-actions">
+      <button id="startSend" class="primary" type="button">Start OFSW colour stream</button>
+      <button id="startFountainSend" class="secondary" type="button">Start Fountain QR stream</button>
+    </div>
     <div id="senderView" class="stream-view hidden">
       <div class="stream-head"><span class="live-dot"></span> TRANSMITTING <button id="stopSend" class="quiet" type="button">Stop</button></div>
-      <canvas id="barcode" width="640" height="640" aria-label="Optical transfer barcode"></canvas>
+      <canvas id="barcode" width="640" height="640" aria-label="OFSW colour transfer barcode"></canvas>
+      <div id="fountainQrCanvas" class="qr-stream hidden" aria-label="Fountain QR code stream"></div>
       <p id="sendInfo" class="muted">Preparing packets…</p>
-      <p class="hint">Keep the screen bright. Hold the receiver camera parallel to this screen and fit the entire square barcode inside its guide.</p>
+      <p id="sendHint" class="hint">Keep the screen bright. Hold the receiver camera parallel to this screen and fit the entire square barcode inside its guide.</p>
     </div>
   </section>
   <section id="receivePanel" class="panel hidden">
@@ -48,7 +52,8 @@
     </div>
     <div class="scan-actions">
       <button id="startCamera" class="primary" type="button">Scan OFSW stream</button>
-      <button id="startQrCamera" class="secondary" type="button">Scan normal QR</button>
+      <button id="startFountainQrCamera" class="secondary" type="button">Receive Fountain QR</button>
+      <button id="startQrCamera" class="secondary" type="button">Scan single QR</button>
     </div>
     <button id="stopCamera" class="secondary hidden" type="button">Stop camera</button>
     <button id="refreshScan" class="secondary hidden" type="button">↻ Refresh scanner</button>
@@ -77,6 +82,7 @@
   </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script type="module" src="./app.js"></script>
 </body>
 </html>
