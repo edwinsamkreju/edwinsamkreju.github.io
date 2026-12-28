@@ -196,7 +196,8 @@ $("stopSend").addEventListener("click", () => {
 async function startCamera(mode = "ofsw") {
   scanMode = mode;
   qrPaused = false;
-  const startButton = mode === "qr" ? $("startQrCamera") : $("startCamera");
+  const startButton = mode === "qr" ? $("startQrCamera")
+    : mode === "fountainQr" ? $("startFountainQrCamera") : $("startCamera");
   startButton.disabled = true;
   setReceiveStatus("Requesting camera access…");
   try {
@@ -226,6 +227,7 @@ async function startCamera(mode = "ofsw") {
     $("progress").textContent = "0%";
     $("progressBar").style.width = "0%";
     $("startCamera").classList.add("hidden");
+    $("startFountainQrCamera").classList.add("hidden");
     $("startQrCamera").classList.add("hidden");
     $("stopCamera").classList.remove("hidden");
     const isSingleQr = mode === "qr";
@@ -302,6 +304,7 @@ function startQrScan() {
           if (scanMode === "fountainQr") {
             const packet = packetFromQrText(code.data);
             if (packet) {
+              scanCount++;
               const output = decoder.add(packet);
               setProgress();
               const now = performance.now();
