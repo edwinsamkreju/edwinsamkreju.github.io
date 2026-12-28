@@ -46,8 +46,12 @@
       <div class="aim"><i></i><i></i><i></i><i></i></div>
       <div class="aim-label">FIT THE ENTIRE SQUARE BARCODE INSIDE THIS GUIDE</div>
     </div>
-    <button id="startCamera" class="primary" type="button">Enable camera</button>
+    <div class="scan-actions">
+      <button id="startCamera" class="primary" type="button">Scan OFSW stream</button>
+      <button id="startQrCamera" class="secondary" type="button">Scan normal QR</button>
+    </div>
     <button id="stopCamera" class="secondary hidden" type="button">Stop camera</button>
+    <button id="refreshScan" class="secondary hidden" type="button">↻ Refresh scanner</button>
     <div class="metrics">
       <div><small>RECOVERY</small><strong id="progress">0%</strong></div>
       <div><small>PACKETS</small><strong id="packetCount">0</strong></div>
@@ -61,12 +65,18 @@
       <button id="copyText" class="primary hidden" type="button">Copy text</button>
       <button id="downloadFile" class="primary hidden" type="button">Download file</button>
     </div>
+    <div id="qrResult" class="result hidden">
+      <h3>Normal QR code detected</h3>
+      <pre id="qrText"></pre>
+      <button id="copyQr" class="primary" type="button">Copy QR content</button>
+    </div>
   </section>
   <section class="footnote">
     <strong>Prototype limitations</strong>
     <p>This experiment uses a fixed square sampling region and does not yet correct perspective or rotation. Keep both screens parallel, avoid glare, and hold the camera steady. Color calibration is estimated from the barcode swatches. Transfers are not encrypted; do not transmit passwords or confidential information.</p>
   </section>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script type="module" src="./app.js"></script>
 </body>
 </html>
