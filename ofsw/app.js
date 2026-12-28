@@ -287,7 +287,10 @@ function startQrScan() {
   const canvas = document.createElement("canvas");
   // Keep as much of the camera's native detail as practical for QR decoding.
   // The OFSW colour decoder uses its own smaller, fixed 480×360 sampling frame.
-  canvas.width = Math.min(1280, video.videoWidth || 960);
+  const nativeCropWidth = video.videoHeight
+    ? Math.min(video.videoWidth || 960, video.videoHeight * CAMERA_WIDTH / CAMERA_HEIGHT)
+    : 960;
+  canvas.width = Math.max(1, Math.min(1280, Math.round(nativeCropWidth)));
   canvas.height = Math.round(canvas.width * CAMERA_HEIGHT / CAMERA_WIDTH);
   const context = canvas.getContext("2d", {willReadFrequently: true});
   const minimumDecodeInterval = 50; // 20 decode attempts/second; sender tops out at 12 FPS.
